@@ -1,12 +1,12 @@
 # YAAIF for Visual Studio Code
 
-Install and build the extension with the matching 1.7.0 npx installer:
+The IDE launcher uses the published `@yaaif/platform-mcp@1.3.7` bridge. To build and install this plugin with the prepared 1.7.0 installer, run the following from a built platform-mcp checkout.
 
 ```bash
-npx -y @yaaif/platform-mcp@1.7.0 --install --client vscode
+node dist/cli.js --install --client vscode --plugin-src /path/to/vscode-plugin
 ```
 
-This downloads the 1.7.0 source, runs `npm ci` and `npm run package`, then uses
+The installer runs `npm ci` and `npm run package`, then uses
 the `code` CLI to install the VSIX. If `code` is unavailable, the installer
 prints the manual VSIX path. Use `--code-path /path/to/code` to override it or
 `--build-only` to leave the VSIX under `~/.yaaif/vscode/packages/` without

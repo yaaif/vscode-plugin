@@ -1,9 +1,5 @@
 import * as vscode from "vscode";
-
-const MCP_ENTRY = {
-  command: "npx",
-  args: ["-y", "@yaaif/platform-mcp@1.7.0", "--client", "vscode"],
-};
+import MCP_ENTRY from "./mcp-entry.json";
 
 const WORKFLOWS = [
   "yaaif-auth",
