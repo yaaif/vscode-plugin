@@ -1,6 +1,6 @@
 # YAAIF for Visual Studio Code
 
-The IDE launcher uses the published `@yaaif/platform-mcp@1.3.7` bridge. To build and install this plugin with the prepared 1.7.0 installer, run the following from a built platform-mcp checkout.
+The IDE launcher uses the published `@yaaif/platform-mcp@1.7.1` bridge. To build and install this plugin with a local build of the installer, run the following from a built platform-mcp checkout.
 
 ```bash
 node dist/cli.js --install --client vscode --plugin-src /path/to/vscode-plugin
