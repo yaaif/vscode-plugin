@@ -1,7 +1,7 @@
 {
   "name": "yaaif-vscode",
   "displayName": "YAAIF Platform",
-  "description": "YAAIF tools and Admin UI handoffs for GitHub Copilot Chat in Visual Studio Code.",
+  "description": "YAAIF tools and Admin UI handoffs for GitHub Copilot Chat in Visual Studio Code. Published by BeezLabs US Inc.",
   "version": "1.7.1",
   "publisher": "yaaif",
   "license": "Apache-2.0",
@@ -53,5 +53,22 @@
     "@types/vscode": "^1.102.0",
     "@vscode/vsce": "^3.6.0",
     "typescript": "^5.9.0"
-  }
+  },
+  "author": {
+    "name": "Karthikeyan Venkatesan",
+    "email": "kn@beezlabs.com",
+    "url": "https://beezlabs.com"
+  },
+  "icon": "assets/logo.png",
+  "homepage": "https://github.com/yaaif/vscode-plugin",
+  "bugs": {
+    "url": "https://github.com/yaaif/vscode-plugin/issues"
+  },
+  "keywords": [
+    "yaaif",
+    "mcp",
+    "copilot",
+    "agents",
+    "workflows"
+  ]
 }

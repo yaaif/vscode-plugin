@@ -1,0 +1,93 @@
+name: Publish VS Code Marketplace extension
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tagged VSIX via trusted publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: vscode-marketplace-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scan the tagged source for secrets
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/$archive"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/gitleaks-bin" "$RUNNER_TEMP/source-snapshot"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/gitleaks-bin" gitleaks
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/source-snapshot"
+          "$RUNNER_TEMP/gitleaks-bin/gitleaks" dir --config .gitleaks.toml --redact --no-banner --exit-code 1 "$RUNNER_TEMP/source-snapshot"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm audit --audit-level=high
+      - name: Check release pin and tag
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          node <<'JS'
+          const assert = require("node:assert/strict");
+          const pkg = require("./package.json");
+          const contract = require("./plugin-contract.json");
+          assert.equal(pkg.version, contract.pluginVersions.vscode);
+          assert.equal(pkg.publisher, "yaaif");
+          assert.equal(pkg.name, "yaaif-vscode");
+          if (process.env.PUBLISH === "true") {
+            assert.equal(process.env.GITHUB_REPOSITORY, "yaaif/vscode-plugin");
+            assert.equal(process.env.GITHUB_REF, "refs/tags/v" + pkg.version);
+          }
+          JS
+          pin="$(node -p 'require("./src/mcp-entry.json").args[1]')"
+          if [ "$PUBLISH" = true ]; then
+            test "$(npm view "$pin" version --registry=https://registry.npmjs.org)" = "${pin##*@}"
+          fi
+      - run: |
+          mkdir -p release
+          npm run build
+          npx --no-install vsce package --out release/yaaif.vsix
+          python3 scripts/check-vsix.py release/yaaif.vsix
+          (cd release && sha256sum yaaif.vsix > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-marketplace
+          path: release/
+          if-no-files-found: error
+  publish:
+    if: inputs.publish && github.repository == 'yaaif/vscode-plugin' && github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    environment: vscode-marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@v4
+        with:
+          name: vscode-marketplace
+          path: release
+      - name: Publish verified VSIX using VSCE trusted publishing
+        run: |
+          cd release
+          sha256sum -c SHA256SUMS
+          npx --yes @vscode/vsce@4.0.0 publish --oidc --packagePath yaaif.vsix

@@ -1,5 +1,7 @@
 # YAAIF for Visual Studio Code
 
+**Publisher:** BeezLabs US Inc · **Author:** Karthikeyan Venkatesan (kn@beezlabs.com)
+
 The IDE launcher uses the published `@yaaif/platform-mcp@1.7.1` bridge. To build and install this plugin with a local build of the installer, run the following from a built platform-mcp checkout.
 
 ```bash

@@ -3,3 +3,7 @@ src
 tsconfig.json
 node_modules
 *.vsix
+release/**
+.git/**
+scripts/**
+.gitleaks.toml
